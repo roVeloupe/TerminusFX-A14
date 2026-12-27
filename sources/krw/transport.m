@@ -1216,35 +1216,20 @@ static BOOL KRWDirectLoadClonedModel(
         }
         if (![self waitForLoadCapacityWithTimeout:KRWLoadAdmissionTimeout
                                              error:error]) return nil;
-        if (_useH12CloneTransport) {
-            if (!data.length || !tag.length) {
-                if (error) *error = KRWTransportError(4,
-                    @"empty model or tag");
-                return nil;
-            }
-            // The H13 compiler-clone path talks to ANECompilerService. Run it
-            // on the same serial cleanup queue as the unloads so a clone load
-            // never overlaps an in-flight unload. On 24A446 the ANE driver
-            // deadlocks when a load waits for read on a krwlock that the
-            // unload holds while blocked on the compiler service. Keep it
-            // outside @synchronized(self): performUnloadTicket briefly takes
-            // that lock on the same queue, and a dispatch_sync while holding
-            // it would invert the lock order.
-            __block KRWModelLoadResult *clonedResult = nil;
-            __block NSError *clonedError = nil;
-            dispatch_sync(_cleanupQueue, ^{
-                clonedResult = [self loadH12ClonedModelData:data
-                                                       tag:tag
-                                                     error:&clonedError];
-            });
-            if (error) *error = clonedError;
-            return clonedResult;
-        }
         @synchronized (self) {
             if (!data.length || !tag.length) {
                 if (error) *error = KRWTransportError(4,
                     @"empty model or tag");
                 return nil;
+            }
+            // 24B156 keeps the clone load inside the transport lock and off
+            // the cleanup queue: the compiler service copy is driven from the
+            // calling thread, and serialising it behind pending unloads made
+            // every max store fail with ANE code 53 (no memory) before the
+            // carrier ever reached createProgramInstance.
+            if (_useH12CloneTransport) {
+                return [self loadH12ClonedModelData:data tag:tag
+                                             error:error];
             }
 
             NSString *safeTag = [[tag componentsSeparatedByCharactersInSet:
