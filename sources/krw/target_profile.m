@@ -563,7 +563,9 @@ static const KRWTargetProfile kProfiles[] = {
         .bulkReadAckDataBase = 0xfffffff00ad7a7f0ULL,
         .bulkReadAckFlavor = 5,
         .bulkReadAckCount = 12,
-        .readPostObjectLinkOffset = 0x2748,
+        // 24B156 drops the post-object relay link entirely: every measured
+        // profile on this build (12,1 / 12,8 / ipad16,1 / 19,4-24C65) runs 0.
+        .readPostObjectLinkOffset = 0,
         // 24B156 keeps 251/252 for the read context but shifts the read and
         // write sink planes by -2 (Revealer-team iphone12,8-24b156 evidence:
         // read 235/236, write 91/92). The bundled carrier is re-stamped to
