@@ -1366,7 +1366,8 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];
     [self emit:[NSString stringWithFormat:
-        @"BUILD_TAG fxv7 zeroViaMaxWrite=%u zeroMapCount=%u writePlanes=%u/%u readPlanes=%u/%u scratch=0x%llx",
+        @"BUILD_TAG fxv14 sub=%u zeroViaMaxWrite=%u zeroMapCount=%u writePlanes=%u/%u readPlanes=%u/%u scratch=0x%llx",
+        _profile->hwxCPUSubtype,
         _profile->zeroViaMaxWrite, _profile->zeroMapCount,
         _profile->writeLowPlane, _profile->writeHighPlane,
         _profile->readSinkLowPlane, _profile->readSinkHighPlane,

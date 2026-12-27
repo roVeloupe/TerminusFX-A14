@@ -597,11 +597,11 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h13_template",
-        .zeroTemplateSize = 81920,
+        .zeroTemplate = "zero_h12_template",
+        .zeroTemplateSize = 65536,
         .zeroTemplateSHA256 =
-            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
-        .zeroMapCount = 2,
+            "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
+        .zeroMapCount = 1,
         .zeroViaMaxWrite = 1,
     },
     {
