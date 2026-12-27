@@ -970,6 +970,54 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 
 @implementation KRWContext
 
+#pragma mark - Carrier admission matrix
+
+- (void)runCarrierMatrixDiagnostics {
+    // One-shot admission matrix: load each bundled carrier independently and
+    // report what ANED says. Distinguishes "A14 cannot admit any carrier on
+    // this build" (53 on the smallest graph too) from "only the read graph
+    // fails" (53 confined to the larger graph).
+    NSArray<NSDictionary *> *items = @[
+        @{@"name": @"zero_h13_template", @"tag": @"diag-zero-a14"},
+        @{@"name": @"read_h13_24b156_template", @"tag": @"diag-read-a14"},
+        @{@"name": @"write_max_template", @"tag": @"diag-write-common"},
+    ];
+    for (NSDictionary *item in items) {
+        NSString *name = item[@"name"];
+        NSString *tag = item[@"tag"];
+        NSString *path = [[NSBundle mainBundle] pathForResource:name
+                                                        ofType:@"hwx"];
+        if (!path) {
+            [self emit:[NSString stringWithFormat:@"DIAG %@ missing=%@",
+                tag, name]];
+            continue;
+        }
+        NSData *data = [NSData dataWithContentsOfFile:path];
+        NSError *error = nil;
+        KRWModelLoadResult *result = [_transport loadModelData:data
+                                                          tag:tag
+                                                        error:&error];
+        [self emit:[NSString stringWithFormat:
+            @"DIAG %@ file=%@ size=%lu loaded=%d handle=%llu inputs=%u "
+            @"outputs=%u error=%@",
+            tag, name, (unsigned long)data.length,
+            result ? result.loaded : -1,
+            result ? result.programHandle : 0ULL,
+            result ? result.numInputs : 0, result ? result.numOutputs : 0,
+            result ? (result.errorChain ?: @"-") :
+                (error.localizedDescription ?: @"no-result")]];
+    }
+    NSError *quiesceError = nil;
+    if (![self quiesceTransportWithTimeout:180.0
+                                     error:&quiesceError]) {
+        [self emit:[NSString stringWithFormat:
+            @"DIAG quiesce failed after matrix: %@",
+            quiesceError.localizedDescription ?: @"-"]];
+    } else {
+        [self emit:@"DIAG matrix quiesced"];
+    }
+}
+
 #pragma mark - Lifecycle and profile
 
 - (instancetype)initWithLogger:(krw_log_block_t)logger {

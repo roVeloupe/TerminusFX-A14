@@ -213,6 +213,8 @@ int krw_init(krw_log_block_t logger) {
                             @"KRW initialization returned not-ready");
         }
 
+        [gContext runCarrierMatrixDiagnostics];
+
         if ([NSProcessInfo.processInfo.arguments containsObject:@"--krw-proof"]) {
             int proofStatus = RunProofLocked();
             if (proofStatus != KRWStatusOK) return proofStatus;

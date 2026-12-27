@@ -32,6 +32,9 @@ NS_ASSUME_NONNULL_BEGIN
 // cannot accidentally bypass krw_init/krw_kreadbuf/krw_kwritebuf locking.
 @interface KRWContext (InternalAPI)
 
+- (void)runCarrierMatrixDiagnostics;
+
+
 @property(nonatomic, readwrite, getter=isReady) BOOL ready;
 @property(nonatomic, readonly) uint64_t capabilities;
 @property(nonatomic, readonly, copy) NSString *profileIdentifier;

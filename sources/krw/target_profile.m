@@ -424,11 +424,11 @@ static const KRWTargetProfile kProfiles[] = {
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
         // The 27.0-era two-map zero-redirect carrier suppresses the post-store
         // helper writeback while the second map pair performs the zero store.
-        .zeroTemplate = "zero_h12_template",
-        .zeroTemplateSize = 65536,
+        .zeroTemplate = "zero_h13_template",
+        .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
-        .zeroMapCount = 1,
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
+        .zeroMapCount = 2,
     },
     {
         // A14 (iPhone13,1) on 27.0.1.  The exact 24A446 fileset kernelcache
@@ -572,17 +572,11 @@ static const KRWTargetProfile kProfiles[] = {
         // 235/236 so the layout check stays unique.
         .readSinkLowPlane = 235,
         .readSinkHighPlane = 236,
-        // No 24B156 target ships HWX subtype 4: this build accepts only the
-        // A13-shaped carrier (subtype 3; the read carrier is the stock
-        // read_h12_template, whose planes are already 235/251/236/252), and
-        // the H13-shaped carrier only ever answers "no memory". Run 13's
-        // journal proved the refusal is an ANE createProgramInstance resource
-        // failure, so match the shape the build is known to accept.
-        .hwxCPUSubtype = 3,
-        .readTemplate = "read_h12_template",
+        .hwxCPUSubtype = 4,
+        .readTemplate = "read_h13_24b156_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "d877368e572f5f2fb95f4a4597ad199b2cae84e4f7d574418e3272fc045bd20b",
+            "e65642565c9c143ded75521928bab445cce00a806b7fcd5f52e9ab188393ae57",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -597,11 +591,11 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h12_template",
-        .zeroTemplateSize = 65536,
+        .zeroTemplate = "zero_h13_template",
+        .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "f2bd0dbb4838a10763c8ba381cbedc551528b7c7dc40f285e0e1fd6e2fad16dc",
-        .zeroMapCount = 1,
+            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
+        .zeroMapCount = 2,
         .zeroViaMaxWrite = 1,
     },
     {

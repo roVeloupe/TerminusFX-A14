@@ -77,9 +77,11 @@ static NSString *KRWCloneArchitecture(void) {
     }
     if ([machine isEqualToString:@"iPhone13,2"] &&
         [build isEqualToString:@"24B156"]) {
-        // 24B156 accepts the A13-shaped carrier on every shipped target and
-        // rejects the H13 shape with "no memory"; retarget the clone to h12g.
-        return @"h12";
+        // Measured on this build: the A13-shaped carrier answers
+        // "bad program image (incompatible)" (code 59) on A14, while the H13
+        // shape compiles and is accepted as a compatible image and only fails
+        // later on resource admission. Keep the H13 shape.
+        return @"h13";
     }
     return @"h12";
 }
@@ -299,11 +301,14 @@ static BOOL KRWIsTransientResourceError(NSError *error) {
            ![seen containsObject:[NSValue valueWithNonretainedObject:cursor]]) {
         [seen addObject:[NSValue valueWithNonretainedObject:cursor]];
         if ([cursor.domain isEqualToString:@"com.apple.appleneuralengine"] &&
-            (cursor.code == 54 || cursor.code == 6)) {
+            (cursor.code == 54 || cursor.code == 6 || cursor.code == 53)) {
             // 54 is the pinned transient resource error. 6 is the
             // createProgramInstance refusal observed on 24B156 when the
             // larger H12 read carrier arrives while zero-carrier programs
-            // are still inside their post-load unload window.
+            // are still inside their post-load unload window. 53 is
+            // "Program load failed - no memory (transient; retry under lower
+            // memory pressure)": the message itself asks for a retry and the
+            // A14 shape is image-compatible (no 59), so honour it.
             return YES;
         }
         id next = cursor.userInfo[NSUnderlyingErrorKey];
@@ -1349,11 +1354,18 @@ static BOOL KRWDirectLoadClonedModel(
                         @"mode=compiler-clone arch=%@",
                         (unsigned long)_sequence, tag,
                         KRWCloneArchitecture()]);
-                    for (id object in @[url, model, options, data]) {
-                        KRWRemoveHeldObject(_heldObjects, object);
-                    }
-                    [[NSFileManager defaultManager] removeItemAtURL:url
-                                                               error:nil];
+                    // Tear the refused direct model down synchronously before
+                    // the clone load: aned may still hold ANE program memory
+                    // for it, and the clone then answers code 53 "no memory".
+                    KRWModelUnloadTicket *refused = [KRWModelUnloadTicket new];
+                    refused.model = model;
+                    refused.options = options;
+                    refused.data = data;
+                    refused.url = url;
+                    refused.sequence = _sequence;
+                    refused.tag = tag;
+                    [self performUnloadTicket:refused reason:@"direct-57"];
+                    usleep(50 * 1000);
                     _useH12CloneTransport = YES;
                     return [self loadH12ClonedModelData:data tag:tag
                                                  error:error];
