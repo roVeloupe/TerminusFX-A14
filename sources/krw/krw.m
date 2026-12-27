@@ -992,11 +992,6 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             DurableResetFile([self relayArtifactURL:@"krw-exact6-after.bin"]);
             DurableResetFile([self relayArtifactURL:@"krw-exact6-restored.bin"]);
             [self emit:[NSString stringWithFormat:@"SESSION_START id=%@", _runID]];
-            [self emit:[NSString stringWithFormat:
-                @"BUILD_TAG fxv5 zeroViaMaxWrite=%u zeroMapCount=%u writePlanes=%u/%u readPlanes=%u/%u",
-                _profile->zeroViaMaxWrite, _profile->zeroMapCount,
-                _profile->writeLowPlane, _profile->writeHighPlane,
-                _profile->readSinkLowPlane, _profile->readSinkHighPlane]];
         }
     }
     return self;
@@ -1365,6 +1360,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     }
     [self emit:[NSString stringWithFormat:@"TARGET %@",
         KRWTargetProfileName(_profile)]];
+    [self emit:[NSString stringWithFormat:
+        @"BUILD_TAG fxv6 zeroViaMaxWrite=%u zeroMapCount=%u writePlanes=%u/%u readPlanes=%u/%u scratch=0x%llx",
+        _profile->zeroViaMaxWrite, _profile->zeroMapCount,
+        _profile->writeLowPlane, _profile->writeHighPlane,
+        _profile->readSinkLowPlane, _profile->readSinkHighPlane,
+        _profile->scratchBase]];
     if (![self loadTemplates:error]) return NO;
 
     NSDictionary<NSString *, id> *binding = CurrentBootBinding();
