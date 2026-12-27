@@ -564,11 +564,10 @@ static const KRWTargetProfile kProfiles[] = {
         .bulkReadAckFlavor = 5,
         .bulkReadAckCount = 12,
         .readPostObjectLinkOffset = 0x2748,
-        // 24B156 keeps the 27.2 ANE layout: read planes 235/236 and max-write
-        // planes 91/92, matching iPhone12,8-24B156 and iPhone18,4-24B156.
-        // The 24A4xx builds (iPhone13,1, iPhone18,4) use 237/238 and 93/94.
-        .readSinkLowPlane = 235,
-        .readSinkHighPlane = 236,
+        // read_h13_template.hwx embeds 237/251/238/252 in its planar maps, so
+        // the profile must match the carrier it actually ships.
+        .readSinkLowPlane = 237,
+        .readSinkHighPlane = 238,
         .hwxCPUSubtype = 4,
         .readTemplate = "read_h13_template",
         .readTemplateSize = 65536,
@@ -579,9 +578,9 @@ static const KRWTargetProfile kProfiles[] = {
         .writeTemplateSHA256 =
             "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
         // The max store reloads the caller's pointer from saved x24 in the
-        // bind caller, which sits at plane 91/92 on this build.
-        .writeLowPlane = 91,
-        .writeHighPlane = 92,
+        // bind caller, which sits at plane 93/94 on this build.
+        .writeLowPlane = 93,
+        .writeHighPlane = 94,
         .exactBindVectorOffset = 0x160,
         .exactCallerProcedureLowPlane = 163,
         .exactWriteTemplate = "write_exact6_template",
