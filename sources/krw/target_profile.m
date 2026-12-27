@@ -546,7 +546,7 @@ static const KRWTargetProfile kProfiles[] = {
         // 0xfffffff00ace8000 and its last file-backed section ends at
         // 0xfffffff00ace4241, so 0x3dbf bytes of unreferenced linker padding
         // remain; use its final three pages.
-        .scratchBase = 0xfffffff00ace5000ULL,
+        .scratchBase = 0xfffffff00ad7a000ULL,
         .scratchSize = 0x3000ULL,
         .textExecBase = 0xfffffff00a194000ULL,
         .textExecProbeSize = 0x100000ULL,

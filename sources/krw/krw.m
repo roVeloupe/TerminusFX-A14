@@ -992,6 +992,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
             DurableResetFile([self relayArtifactURL:@"krw-exact6-after.bin"]);
             DurableResetFile([self relayArtifactURL:@"krw-exact6-restored.bin"]);
             [self emit:[NSString stringWithFormat:@"SESSION_START id=%@", _runID]];
+            [self emit:[NSString stringWithFormat:
+                @"BUILD_TAG fxv5 zeroViaMaxWrite=%u zeroMapCount=%u writePlanes=%u/%u readPlanes=%u/%u",
+                _profile->zeroViaMaxWrite, _profile->zeroMapCount,
+                _profile->writeLowPlane, _profile->writeHighPlane,
+                _profile->readSinkLowPlane, _profile->readSinkHighPlane]];
         }
     }
     return self;
