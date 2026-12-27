@@ -560,7 +560,12 @@ static BOOL Write64(NSMutableData *data, NSUInteger offset, uint64_t value) {
 static BOOL UsesH12NativeReadCarrier(const KRWTargetProfile *profile) {
     return profile && profile->readTemplate &&
         (strcmp(profile->readTemplate, "read_h12_template") == 0 ||
-         strcmp(profile->readTemplate, "read_h13_template") == 0);
+         strcmp(profile->readTemplate, "read_h13_template") == 0 ||
+         // 24B156 re-stamps the H13 carrier to 235/236, so it ships under its
+         // own name; it is still the native H13 read carrier, not the generic
+         // promoted one (that route needs a unique common pair, which the H13
+         // planar layout does not carry).
+         strcmp(profile->readTemplate, "read_h13_24b156_template") == 0);
 }
 
 static BOOL UsesH12NativeZeroCarrier(const KRWTargetProfile *profile) {
