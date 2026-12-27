@@ -564,23 +564,25 @@ static const KRWTargetProfile kProfiles[] = {
         .bulkReadAckFlavor = 5,
         .bulkReadAckCount = 12,
         .readPostObjectLinkOffset = 0x2748,
-        // read_h13_template.hwx embeds 237/251/238/252 in its planar maps, so
-        // the profile must match the carrier it actually ships.
-        .readSinkLowPlane = 237,
-        .readSinkHighPlane = 238,
+        // 24B156 keeps 251/252 for the read context but shifts the read and
+        // write sink planes by -2 (Revealer-team iphone12,8-24b156 evidence:
+        // read 235/236, write 91/92). The bundled carrier is re-stamped to
+        // 235/236 so the layout check stays unique.
+        .readSinkLowPlane = 235,
+        .readSinkHighPlane = 236,
         .hwxCPUSubtype = 4,
-        .readTemplate = "read_h13_template",
+        .readTemplate = "read_h13_24b156_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "729e2cea6e95b2676c1d5c30de811eebe6846a95b49421a5ca2e503ca7009802",
+            "e65642565c9c143ded75521928bab445cce00a806b7fcd5f52e9ab188393ae57",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
             "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
         // The max store reloads the caller's pointer from saved x24 in the
-        // bind caller, which sits at plane 93/94 on this build.
-        .writeLowPlane = 93,
-        .writeHighPlane = 94,
+        // bind caller, which sits at plane 91/92 on 24B156.
+        .writeLowPlane = 91,
+        .writeHighPlane = 92,
         .exactBindVectorOffset = 0x160,
         .exactCallerProcedureLowPlane = 163,
         .exactWriteTemplate = "write_exact6_template",
