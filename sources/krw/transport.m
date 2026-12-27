@@ -77,7 +77,9 @@ static NSString *KRWCloneArchitecture(void) {
     }
     if ([machine isEqualToString:@"iPhone13,2"] &&
         [build isEqualToString:@"24B156"]) {
-        return @"h13";
+        // 24B156 accepts the A13-shaped carrier on every shipped target and
+        // rejects the H13 shape with "no memory"; retarget the clone to h12g.
+        return @"h12";
     }
     return @"h12";
 }
