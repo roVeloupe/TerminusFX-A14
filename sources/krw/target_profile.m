@@ -537,13 +537,16 @@ static const KRWTargetProfile kProfiles[] = {
         .imageSize = 0x3ef8000ULL,
         .traceRingBase = 0xfffffff00aec1280ULL,
         .traceRingCounter = 0xfffffff00aed9280ULL,
-        // Exact-build kernel __DATA,__bss ends at 0xfffffff00adba0c8 and the
-        // writable __DATA segment ends at 0xfffffff00adbc000, so only 0x1f38
-        // bytes of linker padding remain, which is short of the required
-        // 0x3000.  The exact-build __BOOTDATA segment carries 0x8000 bytes of
-        // page-aligned zeros at 0xfffffff00adf0000..0xfffffff00adf8000 and is
-        // not referenced after boot; use its final three pages.
-        .scratchBase = 0xfffffff00adf5000ULL,
+        // Exact-build kernel __DATA,__bss ends at 0xfffffff00adba0c8 and that
+        // segment ends at 0xfffffff00adbc000, leaving only 0x1f38 bytes of
+        // linker padding, which is short of the 0x2758 the forged read context
+        // needs.  The __BOOTDATA tail is not usable either: it is unmapped
+        // after boot and the first writes past 0x2670 faulted the kernel.
+        // The writable __KLDDATA segment (maxprot/initprot 3) ends at
+        // 0xfffffff00ace8000 and its last file-backed section ends at
+        // 0xfffffff00ace4241, so 0x3dbf bytes of unreferenced linker padding
+        // remain; use its final three pages.
+        .scratchBase = 0xfffffff00ace5000ULL,
         .scratchSize = 0x3000ULL,
         .textExecBase = 0xfffffff00a194000ULL,
         .textExecProbeSize = 0x100000ULL,
