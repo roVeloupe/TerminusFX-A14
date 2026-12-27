@@ -593,6 +593,7 @@ static const KRWTargetProfile kProfiles[] = {
         .zeroTemplateSHA256 =
             "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
         .zeroMapCount = 2,
+        .zeroViaMaxWrite = 1,
     },
     {
         // A20 Pro (iPhone19,2) on 27.0.1.  Every kernel address below comes

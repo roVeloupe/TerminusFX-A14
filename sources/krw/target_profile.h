@@ -60,6 +60,10 @@ typedef struct {
     size_t zeroTemplateSize;
     const char *zeroTemplateSHA256;
     uint32_t zeroMapCount;
+    // 24B156-class builds fault inside the H13 two-map zero carrier on the
+    // first load; the max store already accepts a full zero qword, so route
+    // zeroing through the same carrier the reads already proved.
+    uint32_t zeroViaMaxWrite;
 } KRWTargetProfile;
 
 FOUNDATION_EXPORT const KRWTargetProfile *_Nullable

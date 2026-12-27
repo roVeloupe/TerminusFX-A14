@@ -2413,6 +2413,12 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                   error:(NSError **)error {
     if (loadResult) *loadResult = nil;
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
+    if (_profile->zeroViaMaxWrite) {
+        [self emit:[NSString stringWithFormat:
+            @"zero64 max-fallback target=%@", Hex64(address)]];
+        return [self write64MaxAtAddress:address value:0
+                              loadResult:loadResult error:error];
+    }
     if (_profile->zeroMapCount == 2 &&
         ![self prepareZeroRedirectScratchWithError:error]) return NO;
     if (_zeroTemplate.length != _profile->zeroTemplateSize ||
