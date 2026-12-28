@@ -573,10 +573,14 @@ static const KRWTargetProfile kProfiles[] = {
         .readSinkLowPlane = 235,
         .readSinkHighPlane = 236,
         .hwxCPUSubtype = 4,
-        .readTemplate = "read_h13_24b156_template",
+        // 24B156 A14 shape, as carried by the Cyanide profile table: the
+        // generic read carrier (source subtype 7) retargeted to subtype 4,
+        // plus zero_h18_template as the universal zero seed, with the
+        // 24B156 sink planes below.
+        .readTemplate = "read_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "e65642565c9c143ded75521928bab445cce00a806b7fcd5f52e9ab188393ae57",
+            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -591,10 +595,10 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h13_template",
+        .zeroTemplate = "zero_h18_template",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "77117e923fa7a12cc00063571814440265be661bd49ae720ea2bc3db335eb16c",
+            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
         .zeroMapCount = 2,
         .zeroViaMaxWrite = 1,
     },

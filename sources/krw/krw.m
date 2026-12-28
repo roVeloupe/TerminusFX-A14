@@ -978,8 +978,9 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     // this build" (53 on the smallest graph too) from "only the read graph
     // fails" (53 confined to the larger graph).
     NSArray<NSDictionary *> *items = @[
-        @{@"name": @"zero_h13_template", @"tag": @"diag-zero-a14"},
-        @{@"name": @"read_h13_24b156_template", @"tag": @"diag-read-a14"},
+        @{@"name": @"zero_h18_template", @"tag": @"diag-zero-h18"},
+        @{@"name": @"read_template", @"tag": @"diag-read-generic"},
+        @{@"name": @"read_h13_24b156_template", @"tag": @"diag-read-h13"},
         @{@"name": @"write_max_template", @"tag": @"diag-write-common"},
     ];
     for (NSDictionary *item in items) {
@@ -1264,9 +1265,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return nil;
     }
     uint32_t sourceSubtype = Read32(data, 8);
+    // zero_h18_template (subtype 11) is the universal zero seed: every
+    // 24B156 row that is not an A13 uses it retargeted to its own subtype,
+    // including the A14 rows (13,1/13,2/13,3/13,4).
+    BOOL retargetableH18Seed =
+        sourceSubtype == 11 && [name isEqualToString:@"zero_h18_template"];
     if (Read32(data, 0) != 0xbeefface || Read32(data, 4) != 0x80 ||
         !_profile->hwxCPUSubtype ||
-        (sourceSubtype != 7 && sourceSubtype != _profile->hwxCPUSubtype)) {
+        (sourceSubtype != 7 && sourceSubtype != _profile->hwxCPUSubtype &&
+         !retargetableH18Seed)) {
         [self fail:[NSString stringWithFormat:@"template %@ header mismatch", name]
               code:10 error:error];
         return nil;
